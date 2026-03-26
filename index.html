@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="ArgenCalc">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ArgenCalc - Conversor Offline</title>
+    <style>
+        :root {
+            --primary: #0081c9;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom) 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-top: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 25px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+        }
+
+        .currency-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .btn-toggle {
+            flex: 1;
+            padding: 15px 10px;
+            border: 2px solid #f0f0f0;
+            border-radius: 18px;
+            background: #fafafa;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #888;
+            outline: none;
+        }
+
+        .btn-toggle .btn-flag {
+            width: 40px;
+            height: 28px;
+            border-radius: 4px;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .btn-toggle.active {
+            background: #fff;
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 6px 15px rgba(0,129,201,0.15);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 15px 18px 70px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            outline: none;
+            color: var(--text);
+            background: #fff;
+            -webkit-appearance: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .flag-icon-input {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            pointer-events: none;
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #eef9ff 0%, #e0f2fe 100%);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            margin-top: 15px;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .arg-flag-mini {
+            width: 28px;
+        }
+
+        .result-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            color: #bbb;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            padding: 10px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        #settings-panel {
+            display: none;
+            margin-top: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .rate-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .rate-edit .flag-mini {
+            width: 30px;
+        }
+
+        .rate-edit input {
+            padding: 8px 12px;
+            font-size: 1rem;
+            padding-left: 12px;
+        }
+
+        /* Footer Compacto en una sola línea */
+        .footer {
+            margin-top: auto;
+            padding: 15px 0;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .footer-logo {
+            width: 60px;
+            height: auto;
+            opacity: 0.6;
+        }
+
+        .heart { color: #e74c3c; }
+
+    </style>
+</head>
+<body>
+
+<svg style="display:none">
+    <symbol id="flag-br" viewBox="0 0 720 504">
+        <rect width="720" height="504" fill="#009b3a"/>
+        <path d="M360 36L684 252 360 468 36 252z" fill="#fedf00"/>
+        <circle cx="360" cy="252" r="117" fill="#002776"/>
+        <path d="M243 252c0 64.6 52.4 117 117 117s117-52.4 117-117" fill="none" stroke="#fff" stroke-width="15"/>
+    </symbol>
+    <symbol id="flag-us" viewBox="0 0 741 390">
+        <rect width="741" height="390" fill="#bf0a30"/>
+        <path d="M0 30h741M0 90h741M0 150h741M0 210h741M0 270h741M0 330h741" stroke="#fff" stroke-width="30"/>
+        <rect width="296" height="210" fill="#002868"/>
+    </symbol>
+    <symbol id="flag-ar" viewBox="0 0 144 90">
+        <rect width="144" height="90" fill="#74acdf"/>
+        <rect y="30" width="144" height="30" fill="#fff"/>
+        <circle cx="72" cy="45" r="10" fill="#f6b40e"/>
+    </symbol>
+    <symbol id="logo-iargent" viewBox="0 0 400 120">
+        <rect x="10" y="40" width="70" height="60" rx="15" fill="#2c3e50"/>
+        <circle cx="30" cy="70" r="8" fill="#ecf0f1"/>
+        <circle cx="60" cy="70" r="8" fill="#ecf0f1"/>
+        <rect x="40" y="20" width="10" height="25" fill="#2c3e50"/>
+        <circle cx="45" cy="20" r="6" fill="#2c3e50"/>
+        <rect x="80" y="10" width="60" height="40" rx="10" fill="#27ae60"/>
+        <path d="M100 50 L110 60 L120 50 Z" fill="#27ae60"/>
+        <text x="150" y="90" font-family="Arial Black, sans-serif" font-size="65" font-weight="900">
+            <tspan fill="#34495e">IA</tspan><tspan fill="#f1c40f">R</tspan><tspan fill="#2980b9">G</tspan><tspan fill="#e67e22">E</tspan><tspan fill="#d35400">N</tspan><tspan fill="#c0392b">T</tspan>
+        </text>
+    </symbol>
+</svg>
+
+<div class="container">
+    <header>
+        <h1>
+            <svg class="arg-flag-mini" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+            ArgenCalc Viajes
+        </h1>
+    </header>
+
+    <div class="card">
+        <div class="currency-selector">
+            <button class="btn-toggle active" onclick="setCurrency('BRL')" id="btn-brl">
+                <div class="btn-flag"><svg viewBox="0 0 720 504"><use href="#flag-br"/></svg></div>
+                <span>REAL</span>
+            </button>
+            <button class="btn-toggle" onclick="setCurrency('USD')" id="btn-usd">
+                <div class="btn-flag"><svg viewBox="0 0 741 390"><use href="#flag-us"/></svg></div>
+                <span>USD</span>
+            </button>
+        </div>
+
+        <div class="input-group">
+            <label id="input-label">
+                <div style="width:24px; height:16px; display:inline-block; margin-right:5px;" id="label-flag-container">
+                    <svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>
+                </div> 
+                <span id="label-text">Precio en Reales</span>
+            </label>
+            <div class="input-wrapper">
+                <div class="flag-icon-input" id="input-flag-icon">
+                    <svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>
+                </div>
+                <input type="number" id="amount" placeholder="0.00" inputmode="decimal" oninput="calculate()">
+            </div>
+        </div>
+
+        <div class="result-container">
+            <div class="result-label">
+                <svg class="arg-flag-mini" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+                PESOS ARGENTINOS
+                <svg class="arg-flag-mini" viewBox="0 0 144 90"><use href="#flag-ar"/></svg>
+            </div>
+            <div class="result-value" id="result">$ 0</div>
+        </div>
+
+        <button class="settings-btn" onclick="toggleSettings()">⚙️ Ajustar cotizaciones</button>
+
+        <div id="settings-panel">
+            <div class="rate-edit">
+                <div class="flag-mini"><svg viewBox="0 0 720 504"><use href="#flag-br"/></svg></div>
+                <span>1 Real = $</span>
+                <input type="number" id="rate-brl" value="274" oninput="saveRates()">
+            </div>
+            <div class="rate-edit">
+                <div class="flag-mini"><svg viewBox="0 0 741 390"><use href="#flag-us"/></svg></div>
+                <span>1 Dólar = $</span>
+                <input type="number" id="rate-usd" value="1400" oninput="saveRates()">
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-text">Para mi esposa y suegra <span class="heart">♥</span> por</div>
+        <svg class="footer-logo"><use href="#logo-iargent"/></svg>
+    </div>
+</div>
+
+<script>
+    let currentCurrency = 'BRL';
+    let rates = { USD: 1400, BRL: 274 };
+
+    const brFlag = '<svg viewBox="0 0 720 504"><use href="#flag-br"/></svg>';
+    const usFlag = '<svg viewBox="0 0 741 390"><use href="#flag-us"/></svg>';
+
+    window.onload = function() {
+        const savedRates = localStorage.getItem('argenCalcRates');
+        if (savedRates) {
+            rates = JSON.parse(savedRates);
+            document.getElementById('rate-usd').value = rates.USD;
+            document.getElementById('rate-brl').value = rates.BRL;
+        }
+        calculate();
+    }
+
+    function setCurrency(cur) {
+        currentCurrency = cur;
+        const isUSD = cur === 'USD';
+        document.getElementById('btn-usd').classList.toggle('active', isUSD);
+        document.getElementById('btn-brl').classList.toggle('active', !isUSD);
+        const flagSvg = isUSD ? usFlag : brFlag;
+        document.getElementById('label-flag-container').innerHTML = flagSvg;
+        document.getElementById('label-text').innerText = isUSD ? 'Precio en Dólares' : 'Precio en Reales';
+        document.getElementById('input-flag-icon').innerHTML = flagSvg;
+        calculate();
+    }
+
+    function calculate() {
+        const amount = document.getElementById('amount').value;
+        const rate = currentCurrency === 'USD' ? rates.USD : rates.BRL;
+        const total = amount * rate;
+        document.getElementById('result').innerText = '$ ' + Math.round(total).toLocaleString('es-AR');
+    }
+
+    function saveRates() {
+        rates.USD = parseFloat(document.getElementById('rate-usd').value) || 0;
+        rates.BRL = parseFloat(document.getElementById('rate-brl').value) || 0;
+        localStorage.setItem('argenCalcRates', JSON.stringify(rates));
+        calculate();
+    }
+
+    function toggleSettings() {
+        const panel = document.getElementById('settings-panel');
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+
+</body>
+</html>
